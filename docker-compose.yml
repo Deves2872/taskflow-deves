@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: taskflow-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskflow
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    restart: always
+    container_name: taskflow-backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/taskflow?sslmode=disable
+    ports:
+      - "8080:8080"
+
+  # frontend:
+  #   build: ./frontend
+  #   container_name: taskflow-frontend
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     - backend
